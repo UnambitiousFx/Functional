@@ -9,7 +9,7 @@
         <PackageVersion Include="BenchmarkDotNet" Version="0.15.8"/>
         <PackageVersion Include="FluentResults" Version="4.0.0"/>
         <PackageVersion Include="JetBrains.Annotations" Version="2026.2.0"/>
-        <PackageVersion Include="System.Text.Json" Version="10.0.16"/>
+        <PackageVersion Include="System.Text.Json" Version="11.0.1"/>
         <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="10.0.405"/>
         <PackageVersion Include="NSubstitute" Version="6.2.0"/>
         <PackageVersion Include="OneOf" Version="3.0.271"/>
@@ -26,7 +26,7 @@
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageVersion>
-        <PackageVersion Include="System.Diagnostics.DiagnosticSource" Version="10.0.15"/>
+        <PackageVersion Include="System.Diagnostics.DiagnosticSource" Version="11.0.1"/>
         <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0"/>
         <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="5.13.0"/>
     </ItemGroup>
