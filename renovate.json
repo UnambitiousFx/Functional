@@ -50,6 +50,20 @@
       "matchPackageNames": ["Microsoft.AspNetCore.Mvc.Testing"],
       "matchCurrentVersion": "/^9\\./",
       "allowedVersions": "<10.0.0"
+    },
+    {
+      "description": "Keep ASP.NET Core test host on net10 line",
+      "matchManagers": ["nuget"],
+      "matchPackageNames": ["Microsoft.AspNetCore.Mvc.Testing"],
+      "matchCurrentVersion": "/^10\\./",
+      "allowedVersions": "<11.0.0"
+    },
+    {
+      "description": "Keep ASP.NET Core test host on net11 line",
+      "matchManagers": ["nuget"],
+      "matchPackageNames": ["Microsoft.AspNetCore.Mvc.Testing"],
+      "matchCurrentVersion": "/^11\\./",
+      "allowedVersions": "<12.0.0"
     }
   ]
 }
