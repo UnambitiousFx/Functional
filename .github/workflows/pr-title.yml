@@ -1,8 +1,10 @@
 name: PR title
 
 # Squash merges use the PR title as the commit message, and semantic-release derives the version from it.
+# pull_request, not pull_request_target: GitHub blocks pull_request_target on public repositories by default,
+# and reading the title needs no write access or secrets.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, reopened, synchronize]
 
 permissions:
