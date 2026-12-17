@@ -10,7 +10,7 @@
         <PackageVersion Include="FluentResults" Version="4.0.0"/>
         <PackageVersion Include="JetBrains.Annotations" Version="2026.2.0"/>
         <PackageVersion Include="System.Text.Json" Version="11.0.1"/>
-        <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="10.0.405"/>
+        <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="11.0.101"/>
         <PackageVersion Include="NSubstitute" Version="6.2.0"/>
         <PackageVersion Include="OneOf" Version="3.0.271"/>
         <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.4">
