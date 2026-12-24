@@ -44,4 +44,37 @@ public static partial class ResultAsyncExtensions {
         result.TryGetFailure(out var error);
         await onFailure(error!);
     }
+
+    /// <summary>
+    ///     Executes one of two asynchronous functions depending on the state of the result.
+    /// </summary>
+    /// <typeparam name="TIn">The type of the value encapsulated by the result.</typeparam>
+    /// <typeparam name="TTask">The type of task returned by the function.</typeparam>
+    /// <param name="resultTask">The asynchronous result.</param>
+    /// <param name="onSuccess">The asynchronous function to execute on success.</param>
+    /// <param name="onFailure">The asynchronous function to execute on failure.</param>
+    /// <remarks>The returned <see cref="Task" /> is awaited, and its exceptions propagate to the caller.</remarks>
+    public static ValueTask Switch<TIn, TTask>(this ValueTask<Result<TIn>> resultTask,
+                                               Func<TIn, TTask>            onSuccess,
+                                               Func<Failure, TTask>        onFailure)
+        where TIn : notnull
+        where TTask : Task {
+        return resultTask.Switch(async value => { await onSuccess(value); }, async failure => { await onFailure(failure); });
+    }
+
+    /// <summary>
+    ///     Executes one of two asynchronous functions depending on the state of the result.
+    /// </summary>
+    /// <typeparam name="TIn">The type of the value encapsulated by the result.</typeparam>
+    /// <typeparam name="TDiscard">The type of the discarded value.</typeparam>
+    /// <param name="resultTask">The asynchronous result.</param>
+    /// <param name="onSuccess">The asynchronous function to execute on success.</param>
+    /// <param name="onFailure">The asynchronous function to execute on failure.</param>
+    /// <remarks>The returned <see cref="ValueTask{TResult}" /> is awaited and its value is discarded.</remarks>
+    public static ValueTask Switch<TIn, TDiscard>(this ValueTask<Result<TIn>>        resultTask,
+                                                  Func<TIn, ValueTask<TDiscard>>     onSuccess,
+                                                  Func<Failure, ValueTask<TDiscard>> onFailure)
+        where TIn : notnull {
+        return resultTask.Switch(async value => { await onSuccess(value); }, async failure => { await onFailure(failure); });
+    }
 }

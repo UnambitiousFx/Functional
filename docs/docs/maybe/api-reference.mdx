@@ -100,16 +100,18 @@ Each method below extends `ValueTask<Maybe<T>>` and returns a `ValueTask<…>`, 
 
 | Method | Signatures | Description |
 | --- | --- | --- |
-| `Map` | `Map(Func<T, TOut>)`, `Map(Func<T, ValueTask<TOut>>)` | Async map, preserving None. |
+| `Map` | `Map(Func<T, TOut>)`, `Map(Func<T, ValueTask<TOut>>)` | Async map, preserving None. A function returning a `Task` is awaited, but the value stays a `Task`. |
 | `Bind` | `Bind(Func<T, Maybe<TOut>>)`, `Bind(Func<T, ValueTask<Maybe<TOut>>>)` | Async bind, flattening the result. |
 | `Filter` | `Filter(Func<T, bool>)`, `Filter(Func<T, ValueTask<bool>>)` | Async filter. |
 | `OrElse` | `OrElse(Maybe<T>)`, `OrElse(Func<Maybe<T>>)`, `OrElse(Func<ValueTask<Maybe<T>>>)` | Async fallback `Maybe`. |
 | `ValueOr` | `ValueOr(T)`, `ValueOr(Func<T>)`, `ValueOr(Func<ValueTask<T>>)` | Async unwrap with fallback. |
-| `Match` | `Match(Func<T, TOut>, Func<TOut>)`, `Match(Func<T, ValueTask<TOut>>, Func<ValueTask<TOut>>)` | Async match. |
-| `Switch` | `Switch(Action<T>, Action)`, `Switch(Func<T, ValueTask>, Func<ValueTask>)` | Async per-branch side effect. |
-| `TapSome` | `TapSome(Action<T>)`, `TapSome(Func<T, ValueTask>)` | Async side effect when Some. |
-| `TapNone` | `TapNone(Action)`, `TapNone(Func<ValueTask>)` | Async side effect when None. |
+| `Match` | `Match(Func<T, TOut>, Func<TOut>)`, `Match(Func<T, ValueTask<TOut>>, Func<ValueTask<TOut>>)`, `Match(Func<T, ValueTask>, Func<ValueTask>)` | Async match. |
+| `Switch` | `Switch(Action<T>, Action)`, `Switch(Func<T, ValueTask>, Func<ValueTask>)` | Async per-branch side effect. Functions returning a `Task` or a `ValueTask<TValue>` are awaited too. |
+| `TapSome` | `TapSome(Action<T>)`, `TapSome(Func<T, ValueTask>)` | Async side effect when Some. Functions returning a `Task` or a `ValueTask<TValue>` are awaited too. |
+| `TapNone` | `TapNone(Action)`, `TapNone(Func<ValueTask>)` | Async side effect when None. Functions returning a `Task` or a `ValueTask<TValue>` are awaited too. |
 | `ToResult` | `ToResult(Failure)`, `ToResult(Func<Failure>)`, `ToResult(string)`, `ToResult(Func<ValueTask<Failure>>)` | Async bridge to `Result<T>`. |
+
+When a branch of the async `Match` returns a `Task`, that task is awaited before `Match` completes. To get a value back rather than a completed `Task<TOut>`, use `async` lambdas or return `ValueTask<TOut>` from both branches.
 
 ## See also
 

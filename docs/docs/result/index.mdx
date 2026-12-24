@@ -342,6 +342,14 @@ Result<Receipt> receipt = await pipeline;
 
 The async overloads accept both synchronous and asynchronous continuations, so you can freely mix `Map(x => ...)` and `Bind(x => SomethingAsync(x))` in the same chain.
 
+A delegate can also return a `Task`: on a `ValueTask<Result<T>>`, `Tap`, `TapIf`, `TapFailure`, `Switch`, `Try`, `Map` and the LINQ operators await it before continuing, and `Try` turns its exception into a failure. `Map`, `Select` and `Try` keep the task as their value, so to get a `Result<TOut>` rather than a `Result<Task<TOut>>`, use an `async` lambda or return a `ValueTask<TOut>`:
+
+```csharp
+await LoadCartAsync(cartId)
+    .Tap(cart => SaveAsync(cart))                    // Task: awaited
+    .Map(async cart => await PriceAsync(cart));      // Task<Price>: Result<Price>
+```
+
 ## Testing results
 
 Use the `Functional.xunit` fluent assertions to make tests expressive and consistent:

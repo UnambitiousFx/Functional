@@ -81,5 +81,51 @@ public static partial class MaybeAsyncExtensions {
 
             return maybe;
         }
+
+        /// <summary>
+        ///     Executes an asynchronous function if a value is present, and returns the original maybe.
+        /// </summary>
+        /// <typeparam name="TTask">The type of task returned by the function.</typeparam>
+        /// <param name="tap">The asynchronous function to execute.</param>
+        /// <returns>The original maybe, unchanged.</returns>
+        /// <remarks>The returned <see cref="Task" /> is awaited, and its exceptions propagate to the caller.</remarks>
+        public ValueTask<Maybe<TIn>> TapSome<TTask>(Func<TIn, TTask> tap)
+            where TTask : Task {
+            return maybeTask.TapSome(async value => { await tap(value); });
+        }
+
+        /// <summary>
+        ///     Executes an asynchronous function if a value is present, and returns the original maybe.
+        /// </summary>
+        /// <typeparam name="TDiscard">The type of the discarded value.</typeparam>
+        /// <param name="tap">The asynchronous function to execute.</param>
+        /// <returns>The original maybe, unchanged.</returns>
+        /// <remarks>The returned <see cref="ValueTask{TResult}" /> is awaited and its value is discarded.</remarks>
+        public ValueTask<Maybe<TIn>> TapSome<TDiscard>(Func<TIn, ValueTask<TDiscard>> tap) {
+            return maybeTask.TapSome(async value => { await tap(value); });
+        }
+
+        /// <summary>
+        ///     Executes an asynchronous function if no value is present, and returns the original maybe.
+        /// </summary>
+        /// <typeparam name="TTask">The type of task returned by the function.</typeparam>
+        /// <param name="tap">The asynchronous function to execute.</param>
+        /// <returns>The original maybe, unchanged.</returns>
+        /// <remarks>The returned <see cref="Task" /> is awaited, and its exceptions propagate to the caller.</remarks>
+        public ValueTask<Maybe<TIn>> TapNone<TTask>(Func<TTask> tap)
+            where TTask : Task {
+            return maybeTask.TapNone(async () => { await tap(); });
+        }
+
+        /// <summary>
+        ///     Executes an asynchronous function if no value is present, and returns the original maybe.
+        /// </summary>
+        /// <typeparam name="TDiscard">The type of the discarded value.</typeparam>
+        /// <param name="tap">The asynchronous function to execute.</param>
+        /// <returns>The original maybe, unchanged.</returns>
+        /// <remarks>The returned <see cref="ValueTask{TResult}" /> is awaited and its value is discarded.</remarks>
+        public ValueTask<Maybe<TIn>> TapNone<TDiscard>(Func<ValueTask<TDiscard>> tap) {
+            return maybeTask.TapNone(async () => { await tap(); });
+        }
     }
 }
