@@ -325,6 +325,8 @@ var result = GetUser(id)
     .Bind(user => Activate(user)); // metadata is preserved across the Bind
 ```
 
+The synchronous and asynchronous versions of an operator treat metadata the same way. When `Bind`, `SelectMany` or `Flatten` returns an inner result that has its own metadata, both sets are merged, and the value of the source result wins when they share a key.
+
 ## Async usage
 
 Most operators have `Task<Result<T>>` and `ValueTask<Result<T>>` overloads, so you can `await` an entire pipeline without unwrapping it at each step:

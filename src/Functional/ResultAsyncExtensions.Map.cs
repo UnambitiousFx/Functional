@@ -26,8 +26,8 @@ public static partial class ResultAsyncExtensions {
             where TOut : notnull {
             var result = await resultTask;
             return result.TryGetFailure(out var error)
-                       ? Result.Failure<TOut>(error)
-                       : Result.Success(await map());
+                       ? Result.Failure<TOut>(error).WithMetadata(result.Metadata)
+                       : Result.Success(await map()).WithMetadata(result.Metadata);
         }
 
         /// <summary>
@@ -47,8 +47,8 @@ public static partial class ResultAsyncExtensions {
             where TOut : notnull {
             var result = await resultTask;
             return result.TryGetFailure(out var error)
-                       ? Result.Failure<TOut>(error)
-                       : Result.Success(await TaskOutput.AwaitAsync(map()));
+                       ? Result.Failure<TOut>(error).WithMetadata(result.Metadata)
+                       : Result.Success(await TaskOutput.AwaitAsync(map())).WithMetadata(result.Metadata);
         }
     }
 
@@ -64,10 +64,10 @@ public static partial class ResultAsyncExtensions {
             var result = await resultTask;
             if (!result.TryGetValue(out var value)) {
                 result.TryGetFailure(out var error);
-                return Result.Failure<TOut>(error!);
+                return Result.Failure<TOut>(error!).WithMetadata(result.Metadata);
             }
 
-            return Result.Success(await map(value));
+            return Result.Success(await map(value)).WithMetadata(result.Metadata);
         }
 
         /// <summary>

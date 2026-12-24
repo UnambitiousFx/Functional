@@ -34,9 +34,9 @@ public static partial class ResultAsyncExtensions {
         var result = await resultTask;
         if (!result.TryGetValue(out var innerTask)) {
             result.TryGetFailure(out var error);
-            return Result.Failure<TValue>(error!);
+            return Result.Failure<TValue>(error!).WithMetadata(result.Metadata);
         }
 
-        return await innerTask;
+        return (await innerTask).WithMetadata(result.Metadata);
     }
 }

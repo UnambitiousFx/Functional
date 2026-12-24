@@ -141,6 +141,10 @@ public readonly partial record struct Result : IResult
     /// <returns>A new result with the merged metadata.</returns>
     public Result WithMetadata(IReadOnlyMetadata metadata)
     {
+        if (metadata.Count == 0) {
+            return this;
+        }
+
         var newMetadata = new Metadata(Metadata);
         foreach (var kv in metadata) {
             newMetadata[kv.Key] = kv.Value;
@@ -648,6 +652,10 @@ public readonly partial record struct Result<TValue> : IResult
     /// <returns>A new result with the merged metadata.</returns>
     public Result<TValue> WithMetadata(IReadOnlyMetadata metadata)
     {
+        if (metadata.Count == 0) {
+            return this;
+        }
+
         var newMetadata = new Metadata(Metadata);
         foreach (var kv in metadata) {
             newMetadata[kv.Key] = kv.Value;

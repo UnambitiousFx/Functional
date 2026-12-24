@@ -45,10 +45,10 @@ public static partial class ResultAsyncExtensions {
         var result = await resultTask;
         if (!result.TryGetValue(out var value)) {
             result.TryGetFailure(out var error);
-            return Result.Failure<TOut>(error!);
+            return Result.Failure<TOut>(error!).WithMetadata(result.Metadata);
         }
 
-        return await bind(value);
+        return (await bind(value)).WithMetadata(result.Metadata);
     }
 
     /// <summary>
@@ -89,10 +89,10 @@ public static partial class ResultAsyncExtensions {
         var result = await resultTask;
         if (!result.TryGetValue(out var value)) {
             result.TryGetFailure(out var error);
-            return Result.Failure(error!);
+            return Result.Failure(error!).WithMetadata(result.Metadata);
         }
 
-        return await bind(value);
+        return (await bind(value)).WithMetadata(result.Metadata);
     }
 
     /// <summary>
@@ -128,7 +128,7 @@ public static partial class ResultAsyncExtensions {
             return result;
         }
 
-        return await bind();
+        return (await bind()).WithMetadata(result.Metadata);
     }
 
     /// <summary>
@@ -166,9 +166,9 @@ public static partial class ResultAsyncExtensions {
         var result = await resultTask;
         if (result.IsFailure) {
             result.TryGetFailure(out var error);
-            return Result.Failure<TOut>(error!);
+            return Result.Failure<TOut>(error!).WithMetadata(result.Metadata);
         }
 
-        return await bind();
+        return (await bind()).WithMetadata(result.Metadata);
     }
 }

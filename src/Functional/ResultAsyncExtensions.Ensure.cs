@@ -51,7 +51,7 @@ public static partial class ResultAsyncExtensions {
 
         return await predicate(value)
                    ? result
-                   : Result.Failure<TIn>(errorFactory(value));
+                   : Result.Failure<TIn>(errorFactory(value)).WithMetadata(result.Metadata);
     }
 
     /// <summary>
@@ -86,6 +86,6 @@ public static partial class ResultAsyncExtensions {
 
         return await predicate(value)
                    ? result
-                   : Result.Failure<TIn>(await errorFactory(value));
+                   : Result.Failure<TIn>(await errorFactory(value)).WithMetadata(result.Metadata);
     }
 }

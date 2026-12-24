@@ -49,10 +49,10 @@ public static partial class ResultAsyncExtensions {
         var result = await resultTask;
         if (!result.TryGetValue(out var value)) {
             result.TryGetFailure(out var error);
-            return Result.Failure<TOut>(error!);
+            return Result.Failure<TOut>(error!).WithMetadata(result.Metadata);
         }
 
-        return Result.Success(await selector(value));
+        return Result.Success(await selector(value)).WithMetadata(result.Metadata);
     }
 
     /// <summary>
@@ -97,10 +97,10 @@ public static partial class ResultAsyncExtensions {
         var result = await resultTask;
         if (!result.TryGetValue(out var value)) {
             result.TryGetFailure(out var error);
-            return Result.Failure<TOut>(error!);
+            return Result.Failure<TOut>(error!).WithMetadata(result.Metadata);
         }
 
-        return await binder(value);
+        return (await binder(value)).WithMetadata(result.Metadata);
     }
 
     /// <summary>
@@ -166,11 +166,11 @@ public static partial class ResultAsyncExtensions {
         var result = await resultTask;
         if (!result.TryGetValue(out var left)) {
             result.TryGetFailure(out var error);
-            return Result.Failure<TOut>(error!);
+            return Result.Failure<TOut>(error!).WithMetadata(result.Metadata);
         }
 
         var collectionResult = await binder(left);
-        return await collectionResult.Map(right => projector(left, right)).AwaitValueAsync();
+        return (await collectionResult.Map(right => projector(left, right)).AwaitValueAsync()).WithMetadata(result.Metadata);
     }
 
     /// <summary>
@@ -255,6 +255,6 @@ public static partial class ResultAsyncExtensions {
 
         return await predicate(value)
                    ? result
-                   : Result.Failure<TValue>(new ValidationFailure("Result.Where predicate returned false."));
+                   : Result.Failure<TValue>(new ValidationFailure("Result.Where predicate returned false.")).WithMetadata(result.Metadata);
     }
 }
