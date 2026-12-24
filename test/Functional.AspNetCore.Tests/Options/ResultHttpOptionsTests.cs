@@ -304,6 +304,73 @@ public class ResultHttpOptionsTests
         Assert.Equal(expectedTitle, problem.Title);
     }
 
+    [Fact(DisplayName = "AddMapper<TFailure>(statusCode) writes the failure code")]
+    public void AddMapper_TypedWithStatusCode_WritesFailureCode()
+    {
+        // Arrange (Given)
+        var mapper = new ResultHttpOptions().AddMapper<ConflictFailure>(409).BuildMapper();
+
+        // Act (When)
+        var response = mapper.GetFailureResponse(new ConflictFailure("taken") { Code = "shop.out_of_stock" });
+
+        // Assert (Then)
+        var problem = Assert.IsType<ProblemDetails>(response!.Body);
+        Assert.Equal("shop.out_of_stock", problem.Extensions["code"]);
+    }
+
+    [Theory(DisplayName = "AddMapper<TFailure>(statusCode) writes only the exposed metadata, in either call order")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AddMapper_TypedWithStatusCode_WritesOnlyExposedMetadata(bool exposeFirst)
+    {
+        // Arrange (Given)
+        var options = new ResultHttpOptions();
+        if (exposeFirst) {
+            options.ExposeMetadata("freeBp", "code").AddMapper<ConflictFailure>(409);
+        }
+        else {
+            options.AddMapper<ConflictFailure>(409).ExposeMetadata("freeBp", "code");
+        }
+
+        var failure = new ConflictFailure("Share exceeded.", new Dictionary<string, object?>
+        {
+            ["freeBp"]   = 1200,
+            ["internal"] = "secret",
+            ["code"]     = "overwritten?"
+        });
+
+        // Act (When)
+        var response = options.BuildMapper().GetFailureResponse(failure);
+
+        // Assert (Then)
+        var problem = Assert.IsType<ProblemDetails>(response!.Body);
+        Assert.Equal(1200,                  problem.Extensions["freeBp"]);
+        Assert.Equal(FailureCodes.Conflict, problem.Extensions["code"]);
+        Assert.DoesNotContain("internal", problem.Extensions);
+    }
+
+    [Fact(DisplayName = "AddMapper<TFailure>(factory) leaves the body of the factory untouched")]
+    public void AddMapper_TypedWithFactory_LeavesProblemDetailsUntouched()
+    {
+        // Arrange (Given)
+        var mapper = new ResultHttpOptions()
+                    .ExposeMetadata("freeBp")
+                    .AddMapper<ConflictFailure>(_ => new FailureHttpResponse
+                     {
+                         StatusCode = 409,
+                         Body       = new ProblemDetails { Status = 409 }
+                     })
+                    .BuildMapper();
+        var failure = new ConflictFailure("Share exceeded.", new Dictionary<string, object?> { ["freeBp"] = 1200 });
+
+        // Act (When)
+        var response = mapper.GetFailureResponse(failure);
+
+        // Assert (Then)
+        var problem = Assert.IsType<ProblemDetails>(response!.Body);
+        Assert.Empty(problem.Extensions);
+    }
+
     [Fact(DisplayName = "AddMapper<TFailure>(factory) adds typed mapper to collection")]
     public void AddMapper_TypedWithFactory_AddsMapperToCustomMappers()
     {

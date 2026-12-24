@@ -95,12 +95,7 @@ public class DefaultFailureHttpMapper : IFailureHttpMapper
             problem.Title  = TitleFor(status);
         }
 
-        problem.Extensions.TryAdd("code", failure.Code);
-        foreach (var key in _exposedMetadata) {
-            if (failure.Metadata.TryGetValue(key, out var value)) {
-                problem.Extensions.TryAdd(key, value);
-            }
-        }
+        AddFailureExtensions(problem, failure, _exposedMetadata);
 
         return new FailureHttpResponse
         {
@@ -130,6 +125,19 @@ public class DefaultFailureHttpMapper : IFailureHttpMapper
     {
         var phrase = ReasonPhrases.GetReasonPhrase(statusCode);
         return phrase.Length > 0 ? phrase : "An error occurred.";
+    }
+
+    // TryAdd: metadata never replaces an extension the mapper already wrote.
+    internal static void AddFailureExtensions(ProblemDetails        problem,
+                                              IFailure              failure,
+                                              IReadOnlyList<string> exposedMetadata)
+    {
+        problem.Extensions.TryAdd("code", failure.Code);
+        foreach (var key in exposedMetadata) {
+            if (failure.Metadata.TryGetValue(key, out var value)) {
+                problem.Extensions.TryAdd(key, value);
+            }
+        }
     }
 
     private ProblemDetails FromError(IFailure failure,

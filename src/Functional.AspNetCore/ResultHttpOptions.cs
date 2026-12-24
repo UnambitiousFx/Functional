@@ -59,7 +59,8 @@ public sealed class ResultHttpOptions
 
     /// <summary>
     ///     Adds a typed mapper for <typeparamref name="TFailure" /> that returns a response with the given status code
-    ///     and a default <see cref="ProblemDetails" /> body containing the failure message.
+    ///     and a default <see cref="ProblemDetails" /> body containing the failure message, its <c>code</c> and the
+    ///     metadata listed in <see cref="ExposeMetadata" />.
     ///     Custom mappers are tried before the default mapper, in the order they are added.
     /// </summary>
     /// <typeparam name="TFailure">The failure type to handle.</typeparam>
@@ -68,15 +69,21 @@ public sealed class ResultHttpOptions
     public ResultHttpOptions AddMapper<TFailure>(int statusCode)
         where TFailure : IFailure
     {
-        return AddMapper(new TypedFailureHttpMapper<TFailure>(f => new FailureHttpResponse
+        return AddMapper(new TypedFailureHttpMapper<TFailure>(f =>
         {
-            StatusCode = statusCode,
-            Body = new ProblemDetails
+            var problem = new ProblemDetails
             {
                 Title  = DefaultFailureHttpMapper.TitleFor(statusCode),
                 Detail = f.Message,
                 Status = statusCode
-            }
+            };
+            // Read here, not when the mapper is added: ExposeMetadata may be called after AddMapper.
+            DefaultFailureHttpMapper.AddFailureExtensions(problem, f, ExposedMetadata);
+            return new FailureHttpResponse
+            {
+                StatusCode = statusCode,
+                Body       = problem
+            };
         }));
     }
 
@@ -173,7 +180,8 @@ public sealed class ResultHttpOptions
 
     /// <summary>
     ///     Copies these keys of <see cref="IFailure.Metadata" />, when present, into the <see cref="ProblemDetails" />
-    ///     extensions written by the default mapper. Metadata is never exposed unless listed here.
+    ///     extensions written by the default mapper and by <see cref="AddMapper{TFailure}(int)" />. Metadata is never
+    ///     exposed by these mappers unless listed here.
     ///     A key never replaces an extension the mapper already wrote (such as <c>code</c> or <c>errors</c>).
     /// </summary>
     /// <param name="keys">The metadata keys to expose.</param>
