@@ -27,8 +27,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      issues: write
-      pull-requests: write
       id-token: write
 
     steps:
@@ -90,14 +88,19 @@ jobs:
           dotnet nuget push ./local_packages/*.nupkg --api-key ${{ secrets.MYGET_API_KEY }} --source ${{ vars.MYGET_FEED }} --skip-duplicate
           dotnet nuget push ./local_packages/*.snupkg --api-key ${{ secrets.MYGET_API_KEY }} --source ${{ vars.MYGET_FEED }} --skip-duplicate
 
+      # Not a second semantic-release run: it skips when main moved on, although the packages are already on
+      # NuGet, and a later release could then reuse this version.
       - name: Create tag and GitHub release
         if: steps.next.outputs.new_release_published == 'true'
-        uses: cycjimmy/semantic-release-action@v8
-        with:
-          semantic_version: ${{ env.SEMANTIC_RELEASE_VERSION }}
-          extra_plugins: ${{ env.SEMANTIC_RELEASE_PLUGINS }}
+        run: |
+          git tag "$TAG" "$SHA"
+          git push origin "refs/tags/$TAG"
+          gh release create "$TAG" ./local_packages/*.nupkg --verify-tag --title "$TAG" --notes "$NOTES"
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.next.outputs.new_release_git_tag }}
+          SHA: ${{ steps.next.outputs.new_release_git_head }}
+          NOTES: ${{ steps.next.outputs.new_release_notes }}
 
       # unambitiousfx.com builds these docs from main and the release tags, so it is redeployed after
       # every run, released or not, to pick up `docs:` fixes too. GITHUB_TOKEN cannot start workflows
