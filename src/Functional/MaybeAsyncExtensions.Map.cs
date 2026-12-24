@@ -20,10 +20,14 @@ public static partial class MaybeAsyncExtensions {
         ///     A task representing the result of applying the mapping function to the value of
         ///     the maybe, or an empty maybe if no value was present.
         /// </returns>
+        /// <remarks>If the function returns a <see cref="Task" /> or a <see cref="ValueTask" />, it is awaited first.</remarks>
         public async ValueTask<Maybe<TOut>> Map<TOut>(Func<TIn, TOut> map)
             where TOut : notnull {
             var maybe = await maybeTask;
-            return maybe.Map(map);
+            var mapped = maybe.Map(map);
+            return mapped.Some(out var output)
+                       ? Maybe.Some(await TaskOutput.AwaitAsync(output))
+                       : mapped;
         }
 
         /// <summary>

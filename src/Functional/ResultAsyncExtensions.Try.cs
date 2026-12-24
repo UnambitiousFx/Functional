@@ -62,12 +62,21 @@ public static partial class ResultAsyncExtensions {
     ///     obtained by applying the function on the successful value,
     ///     or the propagated failure if the <see cref="Result{TValue}" /> is not successful.
     /// </returns>
+    /// <remarks>
+    ///     If the function returns a <see cref="Task" /> or a <see cref="ValueTask" />, it is awaited first and its
+    ///     exceptions become a failure.
+    /// </remarks>
     public static async ValueTask<Result<TOut>> Try<TIn, TOut>(this ValueTask<Result<TIn>> resultTask,
                                                                Func<TIn, TOut>             func)
         where TIn : notnull
         where TOut : notnull {
         var result = await resultTask;
-        return result.Try(func);
+        try {
+            return await result.Try(func).AwaitValueAsync();
+        }
+        catch (Exception ex) {
+            return Result.Failure<TOut>(ex).WithMetadata(result.Metadata);
+        }
     }
 
     /// <summary>
@@ -101,5 +110,32 @@ public static partial class ResultAsyncExtensions {
                 return Result.Failure<TOut>(ex);
             }
         });
+    }
+
+    /// <summary>
+    ///     Executes an asynchronous function if the result is successful, turning its exceptions into a failure.
+    /// </summary>
+    /// <typeparam name="TTask">The type of task returned by the function.</typeparam>
+    /// <param name="resultTask">The asynchronous result.</param>
+    /// <param name="action">The asynchronous function to execute.</param>
+    /// <returns>The original result, or a failure if the function throws.</returns>
+    /// <remarks>The returned <see cref="Task" /> is awaited, and its exceptions become a failure.</remarks>
+    public static ValueTask<Result> Try<TTask>(this ValueTask<Result> resultTask,
+                                               Func<TTask>            action)
+        where TTask : Task {
+        return resultTask.Try(async () => { await action(); });
+    }
+
+    /// <summary>
+    ///     Executes an asynchronous function if the result is successful, turning its exceptions into a failure.
+    /// </summary>
+    /// <typeparam name="TDiscard">The type of the discarded value.</typeparam>
+    /// <param name="resultTask">The asynchronous result.</param>
+    /// <param name="action">The asynchronous function to execute.</param>
+    /// <returns>The original result, or a failure if the function throws.</returns>
+    /// <remarks>The returned <see cref="ValueTask{TResult}" /> is awaited and its value is discarded.</remarks>
+    public static ValueTask<Result> Try<TDiscard>(this ValueTask<Result>    resultTask,
+                                                  Func<ValueTask<TDiscard>> action) {
+        return resultTask.Try(async () => { await action(); });
     }
 }

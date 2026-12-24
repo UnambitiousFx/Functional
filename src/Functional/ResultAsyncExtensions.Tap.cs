@@ -269,4 +269,221 @@ public static partial class ResultAsyncExtensions {
 
         return result;
     }
+
+    /// <summary>
+    ///     Executes an asynchronous function if the result is successful, and returns the original result.
+    /// </summary>
+    /// <typeparam name="TTask">The type of task returned by the function.</typeparam>
+    /// <param name="resultTask">The asynchronous result.</param>
+    /// <param name="tap">The asynchronous function to execute.</param>
+    /// <returns>The original result, unchanged.</returns>
+    /// <remarks>The returned <see cref="Task" /> is awaited, and its exceptions propagate to the caller.</remarks>
+    public static ValueTask<Result> Tap<TTask>(this ValueTask<Result> resultTask,
+                                               Func<TTask>            tap)
+        where TTask : Task {
+        return resultTask.Tap(async () => { await tap(); });
+    }
+
+    /// <summary>
+    ///     Executes an asynchronous function if the result is successful, and returns the original result.
+    /// </summary>
+    /// <typeparam name="TDiscard">The type of the discarded value.</typeparam>
+    /// <param name="resultTask">The asynchronous result.</param>
+    /// <param name="tap">The asynchronous function to execute.</param>
+    /// <returns>The original result, unchanged.</returns>
+    /// <remarks>The returned <see cref="ValueTask{TResult}" /> is awaited and its value is discarded.</remarks>
+    public static ValueTask<Result> Tap<TDiscard>(this ValueTask<Result>    resultTask,
+                                                  Func<ValueTask<TDiscard>> tap) {
+        return resultTask.Tap(async () => { await tap(); });
+    }
+
+    /// <summary>
+    ///     Executes an asynchronous function if the result is a failure, and returns the original result.
+    /// </summary>
+    /// <typeparam name="TTask">The type of task returned by the function.</typeparam>
+    /// <param name="resultTask">The asynchronous result.</param>
+    /// <param name="tap">The asynchronous function to execute.</param>
+    /// <returns>The original result, unchanged.</returns>
+    /// <remarks>The returned <see cref="Task" /> is awaited, and its exceptions propagate to the caller.</remarks>
+    public static ValueTask<Result> TapFailure<TTask>(this ValueTask<Result> resultTask,
+                                                      Func<Failure, TTask>   tap)
+        where TTask : Task {
+        return resultTask.TapFailure(async failure => { await tap(failure); });
+    }
+
+    /// <summary>
+    ///     Executes an asynchronous function if the result is a failure, and returns the original result.
+    /// </summary>
+    /// <typeparam name="TDiscard">The type of the discarded value.</typeparam>
+    /// <param name="resultTask">The asynchronous result.</param>
+    /// <param name="tap">The asynchronous function to execute.</param>
+    /// <returns>The original result, unchanged.</returns>
+    /// <remarks>The returned <see cref="ValueTask{TResult}" /> is awaited and its value is discarded.</remarks>
+    public static ValueTask<Result> TapFailure<TDiscard>(this ValueTask<Result>             resultTask,
+                                                         Func<Failure, ValueTask<TDiscard>> tap) {
+        return resultTask.TapFailure(async failure => { await tap(failure); });
+    }
+
+    /// <summary>
+    ///     Executes an asynchronous function if the result is successful, and returns the original result.
+    /// </summary>
+    /// <typeparam name="TIn">The type of the value encapsulated by the result.</typeparam>
+    /// <typeparam name="TTask">The type of task returned by the function.</typeparam>
+    /// <param name="resultTask">The asynchronous result.</param>
+    /// <param name="tap">The asynchronous function to execute.</param>
+    /// <returns>The original result, unchanged.</returns>
+    /// <remarks>The returned <see cref="Task" /> is awaited, and its exceptions propagate to the caller.</remarks>
+    public static ValueTask<Result<TIn>> Tap<TIn, TTask>(this ValueTask<Result<TIn>> resultTask,
+                                                         Func<TIn, TTask>            tap)
+        where TIn : notnull
+        where TTask : Task {
+        return resultTask.Tap(async value => { await tap(value); });
+    }
+
+    /// <summary>
+    ///     Executes an asynchronous function if the result is successful, and returns the original result.
+    /// </summary>
+    /// <typeparam name="TIn">The type of the value encapsulated by the result.</typeparam>
+    /// <typeparam name="TDiscard">The type of the discarded value.</typeparam>
+    /// <param name="resultTask">The asynchronous result.</param>
+    /// <param name="tap">The asynchronous function to execute.</param>
+    /// <returns>The original result, unchanged.</returns>
+    /// <remarks>The returned <see cref="ValueTask{TResult}" /> is awaited and its value is discarded.</remarks>
+    public static ValueTask<Result<TIn>> Tap<TIn, TDiscard>(this ValueTask<Result<TIn>>    resultTask,
+                                                            Func<TIn, ValueTask<TDiscard>> tap)
+        where TIn : notnull {
+        return resultTask.Tap(async value => { await tap(value); });
+    }
+
+    /// <summary>
+    ///     Executes an asynchronous function if the result is successful, and returns the original result.
+    /// </summary>
+    /// <typeparam name="TIn">The type of the value encapsulated by the result.</typeparam>
+    /// <typeparam name="TTask">The type of task returned by the function.</typeparam>
+    /// <param name="resultTask">The asynchronous result.</param>
+    /// <param name="tap">The asynchronous function to execute.</param>
+    /// <returns>The original result, unchanged.</returns>
+    /// <remarks>The returned <see cref="Task" /> is awaited, and its exceptions propagate to the caller.</remarks>
+    public static ValueTask<Result<TIn>> Tap<TIn, TTask>(this ValueTask<Result<TIn>> resultTask,
+                                                         Func<TTask>                 tap)
+        where TIn : notnull
+        where TTask : Task {
+        return resultTask.Tap(async () => { await tap(); });
+    }
+
+    /// <summary>
+    ///     Executes an asynchronous function if the result is successful, and returns the original result.
+    /// </summary>
+    /// <typeparam name="TIn">The type of the value encapsulated by the result.</typeparam>
+    /// <typeparam name="TDiscard">The type of the discarded value.</typeparam>
+    /// <param name="resultTask">The asynchronous result.</param>
+    /// <param name="tap">The asynchronous function to execute.</param>
+    /// <returns>The original result, unchanged.</returns>
+    /// <remarks>The returned <see cref="ValueTask{TResult}" /> is awaited and its value is discarded.</remarks>
+    public static ValueTask<Result<TIn>> Tap<TIn, TDiscard>(this ValueTask<Result<TIn>> resultTask,
+                                                            Func<ValueTask<TDiscard>>   tap)
+        where TIn : notnull {
+        return resultTask.Tap(async () => { await tap(); });
+    }
+
+    /// <summary>
+    ///     Executes an asynchronous function if the result is successful and the predicate holds, and returns the original result.
+    /// </summary>
+    /// <typeparam name="TIn">The type of the value encapsulated by the result.</typeparam>
+    /// <typeparam name="TTask">The type of task returned by the function.</typeparam>
+    /// <param name="resultTask">The asynchronous result.</param>
+    /// <param name="predicate">A function that decides whether the function is executed.</param>
+    /// <param name="tap">The asynchronous function to execute.</param>
+    /// <returns>The original result, unchanged.</returns>
+    /// <remarks>The returned <see cref="Task" /> is awaited, and its exceptions propagate to the caller.</remarks>
+    public static ValueTask<Result<TIn>> TapIf<TIn, TTask>(this ValueTask<Result<TIn>> resultTask,
+                                                           Func<TIn, bool>             predicate,
+                                                           Func<TIn, TTask>            tap)
+        where TIn : notnull
+        where TTask : Task {
+        return resultTask.TapIf(predicate, async value => { await tap(value); });
+    }
+
+    /// <summary>
+    ///     Executes an asynchronous function if the result is successful and the predicate holds, and returns the original result.
+    /// </summary>
+    /// <typeparam name="TIn">The type of the value encapsulated by the result.</typeparam>
+    /// <typeparam name="TDiscard">The type of the discarded value.</typeparam>
+    /// <param name="resultTask">The asynchronous result.</param>
+    /// <param name="predicate">A function that decides whether the function is executed.</param>
+    /// <param name="tap">The asynchronous function to execute.</param>
+    /// <returns>The original result, unchanged.</returns>
+    /// <remarks>The returned <see cref="ValueTask{TResult}" /> is awaited and its value is discarded.</remarks>
+    public static ValueTask<Result<TIn>> TapIf<TIn, TDiscard>(this ValueTask<Result<TIn>>    resultTask,
+                                                              Func<TIn, bool>                predicate,
+                                                              Func<TIn, ValueTask<TDiscard>> tap)
+        where TIn : notnull {
+        return resultTask.TapIf(predicate, async value => { await tap(value); });
+    }
+
+    /// <summary>
+    ///     Executes an asynchronous function if the result is successful and the predicate holds, and returns the original result.
+    /// </summary>
+    /// <typeparam name="TIn">The type of the value encapsulated by the result.</typeparam>
+    /// <typeparam name="TTask">The type of task returned by the function.</typeparam>
+    /// <param name="resultTask">The asynchronous result.</param>
+    /// <param name="predicate">A function that decides whether the function is executed.</param>
+    /// <param name="tap">The asynchronous function to execute.</param>
+    /// <returns>The original result, unchanged.</returns>
+    /// <remarks>The returned <see cref="Task" /> is awaited, and its exceptions propagate to the caller.</remarks>
+    public static ValueTask<Result<TIn>> TapIf<TIn, TTask>(this ValueTask<Result<TIn>> resultTask,
+                                                           Func<TIn, bool>             predicate,
+                                                           Func<TTask>                 tap)
+        where TIn : notnull
+        where TTask : Task {
+        return resultTask.TapIf(predicate, async () => { await tap(); });
+    }
+
+    /// <summary>
+    ///     Executes an asynchronous function if the result is successful and the predicate holds, and returns the original result.
+    /// </summary>
+    /// <typeparam name="TIn">The type of the value encapsulated by the result.</typeparam>
+    /// <typeparam name="TDiscard">The type of the discarded value.</typeparam>
+    /// <param name="resultTask">The asynchronous result.</param>
+    /// <param name="predicate">A function that decides whether the function is executed.</param>
+    /// <param name="tap">The asynchronous function to execute.</param>
+    /// <returns>The original result, unchanged.</returns>
+    /// <remarks>The returned <see cref="ValueTask{TResult}" /> is awaited and its value is discarded.</remarks>
+    public static ValueTask<Result<TIn>> TapIf<TIn, TDiscard>(this ValueTask<Result<TIn>> resultTask,
+                                                              Func<TIn, bool>             predicate,
+                                                              Func<ValueTask<TDiscard>>   tap)
+        where TIn : notnull {
+        return resultTask.TapIf(predicate, async () => { await tap(); });
+    }
+
+    /// <summary>
+    ///     Executes an asynchronous function if the result is a failure, and returns the original result.
+    /// </summary>
+    /// <typeparam name="TIn">The type of the value encapsulated by the result.</typeparam>
+    /// <typeparam name="TTask">The type of task returned by the function.</typeparam>
+    /// <param name="resultTask">The asynchronous result.</param>
+    /// <param name="tap">The asynchronous function to execute.</param>
+    /// <returns>The original result, unchanged.</returns>
+    /// <remarks>The returned <see cref="Task" /> is awaited, and its exceptions propagate to the caller.</remarks>
+    public static ValueTask<Result<TIn>> TapFailure<TIn, TTask>(this ValueTask<Result<TIn>> resultTask,
+                                                                Func<Failure, TTask>        tap)
+        where TIn : notnull
+        where TTask : Task {
+        return resultTask.TapFailure(async failure => { await tap(failure); });
+    }
+
+    /// <summary>
+    ///     Executes an asynchronous function if the result is a failure, and returns the original result.
+    /// </summary>
+    /// <typeparam name="TIn">The type of the value encapsulated by the result.</typeparam>
+    /// <typeparam name="TDiscard">The type of the discarded value.</typeparam>
+    /// <param name="resultTask">The asynchronous result.</param>
+    /// <param name="tap">The asynchronous function to execute.</param>
+    /// <returns>The original result, unchanged.</returns>
+    /// <remarks>The returned <see cref="ValueTask{TResult}" /> is awaited and its value is discarded.</remarks>
+    public static ValueTask<Result<TIn>> TapFailure<TIn, TDiscard>(this ValueTask<Result<TIn>>        resultTask,
+                                                                   Func<Failure, ValueTask<TDiscard>> tap)
+        where TIn : notnull {
+        return resultTask.TapFailure(async failure => { await tap(failure); });
+    }
 }

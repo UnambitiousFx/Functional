@@ -71,6 +71,41 @@ public static partial class MaybeAsyncExtensions {
 
             await none();
         }
-    }
 
+        /// <summary>
+        ///     Executes one of two asynchronous functions that return no value, depending on the state of the maybe.
+        /// </summary>
+        /// <param name="some">The asynchronous function to execute when a value is present.</param>
+        /// <param name="none">The asynchronous function to execute when no value is present.</param>
+        /// <returns>A task that completes with the executed function.</returns>
+        public ValueTask Match(Func<TIn, ValueTask> some,
+                               Func<ValueTask>      none) {
+            return maybeTask.Switch(some, none);
+        }
+
+        /// <summary>
+        ///     Executes one of two asynchronous functions depending on whether a value is present.
+        /// </summary>
+        /// <typeparam name="TTask">The type of task returned by the function.</typeparam>
+        /// <param name="some">The asynchronous function to execute when a value is present.</param>
+        /// <param name="none">The asynchronous function to execute when no value is present.</param>
+        /// <remarks>The returned <see cref="Task" /> is awaited, and its exceptions propagate to the caller.</remarks>
+        public ValueTask Switch<TTask>(Func<TIn, TTask> some,
+                                       Func<TTask>      none)
+            where TTask : Task {
+            return maybeTask.Switch(async value => { await some(value); }, async () => { await none(); });
+        }
+
+        /// <summary>
+        ///     Executes one of two asynchronous functions depending on whether a value is present.
+        /// </summary>
+        /// <typeparam name="TDiscard">The type of the discarded value.</typeparam>
+        /// <param name="some">The asynchronous function to execute when a value is present.</param>
+        /// <param name="none">The asynchronous function to execute when no value is present.</param>
+        /// <remarks>The returned <see cref="ValueTask{TResult}" /> is awaited and its value is discarded.</remarks>
+        public ValueTask Switch<TDiscard>(Func<TIn, ValueTask<TDiscard>> some,
+                                          Func<ValueTask<TDiscard>>      none) {
+            return maybeTask.Switch(async value => { await some(value); }, async () => { await none(); });
+        }
+    }
 }

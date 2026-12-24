@@ -139,4 +139,20 @@ public static partial class ResultAsyncExtensions
         var result = await resultTask;
         await result.Match(onSuccess, onFailure);
     }
+
+    /// <summary>
+    ///     Executes one of two asynchronous functions that return no value, depending on the state of the result.
+    /// </summary>
+    /// <typeparam name="TIn">The type of the value encapsulated by the result.</typeparam>
+    /// <param name="resultTask">The asynchronous result.</param>
+    /// <param name="onSuccess">The asynchronous function to execute on success.</param>
+    /// <param name="onFailure">The asynchronous function to execute on failure.</param>
+    /// <returns>A task that completes with the executed function.</returns>
+    public static ValueTask Match<TIn>(this ValueTask<Result<TIn>> resultTask,
+                                       Func<TIn, ValueTask>        onSuccess,
+                                       Func<Failure, ValueTask>    onFailure)
+        where TIn : notnull
+    {
+        return resultTask.Switch(onSuccess, onFailure);
+    }
 }
