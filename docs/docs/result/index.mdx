@@ -105,6 +105,8 @@ if (result.TryGetValue(out var user)) { /* ... */ }
 if (result.TryGetFailure(out var failure)) { /* ... */ }
 ```
 
+A `default` result (an uninitialized field, an array element, an unconfigured mock) is a failure. Every member that exposes the failure returns a non-null `Failure` with the message `Result was used uninitialized (default value).`
+
 ## Pattern matching with `Match` and `Switch`
 
 `Match` collapses both tracks into a single value; `Switch` runs side-effecting actions.

@@ -14,22 +14,14 @@ namespace UnambitiousFx.Functional;
 ///     A result is <em>always</em> a success or a failure — never absent — so the union exposes a
 ///     <strong>non-null</strong> <see cref="Value" /> and its exhaustive <c>switch</c> needs only the
 ///     <c>TValue</c> and <see cref="Failure" /> arms (no <c>null</c> arm). A degenerate
-///     <c>default(Result&lt;TValue&gt;)</c> is treated as a failure via <see cref="UninitializedFailure" />.
+///     <c>default(Result&lt;TValue&gt;)</c> is treated as a failure via <see cref="Result.UninitializedFailure" />.
 /// </remarks>
 [Union]
 public readonly partial record struct Result<TValue> : IUnion, Result<TValue>.IUnionMembers
 {
     /// <summary>
-    ///     The failure yielded for a degenerate <c>default(Result&lt;TValue&gt;)</c> instance, so the
-    ///     union <see cref="Value" /> is never null and <c>default</c> lands on the failure arm rather
-    ///     than throwing an unmatched-arm exception.
-    /// </summary>
-    private static readonly Failure UninitializedFailure =
-        new("Result was used uninitialized (default value).");
-
-    /// <summary>
     ///     Gets the union view of this result: the success value, or the failure. Never <see langword="null" />
-    ///     — a <c>default(Result&lt;TValue&gt;)</c> yields <see cref="UninitializedFailure" />.
+    ///     — a <c>default(Result&lt;TValue&gt;)</c> yields <see cref="Result.UninitializedFailure" />.
     /// </summary>
     /// <remarks>
     ///     Union matching yields the case value only — result metadata is not carried.
@@ -39,7 +31,7 @@ public readonly partial record struct Result<TValue> : IUnion, Result<TValue>.IU
     /// </remarks>
     public object Value => IsSuccess
                                ? _value!
-                               : _error ?? UninitializedFailure;
+                               : Error;
 
     /// <summary>
     ///     Gets a value indicating whether the union holds a case value. Always <see langword="true" />:

@@ -59,6 +59,8 @@ Extension factories that attach a semantic `Code` and structured metadata. Each 
 | `Deconstruct` | `void Deconstruct(out TValue? value, out Failure? error)` | Tuple deconstruction. |
 | `ToResult` | `Result ToResult()` | Drops the value, keeping state + metadata (`Result<T>` only). |
 
+A `default` `Result` or `Result<T>` is a failure, and its `Failure` is never null: it reports that the result was used uninitialized.
+
 ## Matching
 
 | Method | Signature | Description |

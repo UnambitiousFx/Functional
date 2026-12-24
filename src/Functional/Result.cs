@@ -11,6 +11,13 @@ namespace UnambitiousFx.Functional;
 [DebuggerTypeProxy(typeof(ResultDebugView))]
 public readonly partial record struct Result : IResult
 {
+    /// <summary>
+    ///     The failure carried by a <c>default</c> result, shared by <see cref="Result" /> and
+    ///     <see cref="Result{TValue}" />: <c>default</c> runs no constructor, so it is supplied on read.
+    /// </summary>
+    internal static readonly Failure UninitializedFailure =
+        new("Result was used uninitialized (default value).");
+
     private readonly Failure?  _error;
     private readonly Metadata? _metadata;
 
@@ -22,6 +29,8 @@ public readonly partial record struct Result : IResult
         _error    = error;
         _metadata = metadata;
     }
+
+    private Failure Error => _error ?? UninitializedFailure;
 
     private string DebuggerDisplay => BuildDebuggerDisplay();
 
@@ -47,7 +56,7 @@ public readonly partial record struct Result : IResult
     /// <returns>True if the operation failed, false otherwise.</returns>
     public bool TryGetFailure([NotNullWhen(true)] out Failure? error)
     {
-        error = _error;
+        error = IsSuccess ? null : Error;
         return IsFailure;
     }
 
@@ -96,7 +105,7 @@ public readonly partial record struct Result : IResult
     public void IfFailure(Action<Failure> action)
     {
         if (!IsSuccess) {
-            action(_error!);
+            action(Error);
         }
     }
 
@@ -106,7 +115,7 @@ public readonly partial record struct Result : IResult
     /// <param name="error">The error if the operation failed, otherwise null.</param>
     public void Deconstruct(out Failure? error)
     {
-        error = _error;
+        error = IsSuccess ? null : Error;
     }
 
     /// <summary>
@@ -204,7 +213,7 @@ public readonly partial record struct Result : IResult
 
         return IsSuccess
                    ? $"Success{metaPart}"
-                   : $"Failure error={_error}{metaPart}";
+                   : $"Failure error={Error}{metaPart}";
     }
 
     #region Static Success
@@ -458,6 +467,8 @@ public readonly partial record struct Result<TValue> : IResult
         _metadata = metadata;
     }
 
+    private Failure Error => _error ?? Result.UninitializedFailure;
+
     private string DebuggerDisplay => BuildDebuggerDisplay();
 
     /// <summary>
@@ -482,7 +493,7 @@ public readonly partial record struct Result<TValue> : IResult
     /// <returns>True if the operation failed, false otherwise.</returns>
     public bool TryGetFailure([NotNullWhen(true)] out Failure? error)
     {
-        error = _error;
+        error = IsSuccess ? null : Error;
         return IsFailure;
     }
 
@@ -531,7 +542,7 @@ public readonly partial record struct Result<TValue> : IResult
     public void IfFailure(Action<Failure> action)
     {
         if (!IsSuccess) {
-            action(_error!);
+            action(Error);
         }
     }
 
@@ -547,7 +558,7 @@ public readonly partial record struct Result<TValue> : IResult
             success(_value!);
         }
         else {
-            failure(_error!);
+            failure(Error);
         }
     }
 
@@ -563,7 +574,7 @@ public readonly partial record struct Result<TValue> : IResult
     {
         return IsSuccess
                    ? success(_value!)
-                   : failure(_error!);
+                   : failure(Error);
     }
 
     /// <summary>
@@ -587,7 +598,7 @@ public readonly partial record struct Result<TValue> : IResult
                        [NotNullWhen(false)] out Failure? error)
     {
         value1 = _value;
-        error  = _error;
+        error  = IsSuccess ? null : Error;
         return IsSuccess;
     }
 
@@ -611,7 +622,7 @@ public readonly partial record struct Result<TValue> : IResult
                             out Failure? error)
     {
         value = _value;
-        error = _error;
+        error = IsSuccess ? null : Error;
     }
 
     /// <summary>
@@ -733,6 +744,6 @@ public readonly partial record struct Result<TValue> : IResult
 
         return IsSuccess
                    ? $"Success {_value}{metaPart}"
-                   : $"Failure error={_error}{metaPart}";
+                   : $"Failure error={Error}{metaPart}";
     }
 }
