@@ -210,7 +210,7 @@ Register a handler for a specific failure type using a status code or a factory:
 ```csharp
 builder.Services.AddResultHttp(options =>
 {
-    // Simple: status code + default ProblemDetails body
+    // Simple: status code + default ProblemDetails body (message, code, exposed metadata)
     options.AddMapper<RateLimitFailure>(429);
     options.AddMapper<PaymentRequiredFailure>(402);
 
@@ -240,8 +240,9 @@ builder.Services.AddResultHttp(options => options
 ```
 
 Code mappings are checked after the typed mappers and before the built-in mapping by type, and keep the body built
-for the failure type. The default mapper always writes `code` into the ProblemDetails extensions; metadata is exposed
-only for the keys listed in `ExposeMetadata`.
+for the failure type. The default mapper and `AddMapper<TFailure>(statusCode)` always write `code` into the
+ProblemDetails extensions, and expose metadata only for the keys listed in `ExposeMetadata`. Factories and custom
+mappers own their body: nothing is added to it.
 
 #### Full `IFailureHttpMapper` implementation
 

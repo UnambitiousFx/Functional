@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
@@ -130,6 +131,32 @@ public class RegisteredServicesTests
 
         // Assert (Then)
         Assert.Equal(StatusCodes.Status204NoContent, context.Response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AddMapper_TypedWithStatusCode_ResponseCarriesCodeAndExposedMetadata(bool mvc)
+    {
+        // Arrange (Given)
+        var context = CreateContext(o => o.AddMapper<ConflictFailure>(409).ExposeMetadata("freeBp"));
+        using var body = new MemoryStream();
+        context.Response.Body = body;
+        var result = Result.Failure<int>(new ConflictFailure("Share exceeded.",
+                                                             new Dictionary<string, object?> { ["freeBp"] = 1200 }));
+
+        // Act (When)
+        if (mvc) {
+            await (await result.AsActionResultBuilder()).ExecuteResultAsync(ToActionContext(context));
+        }
+        else {
+            await (await result.AsHttpBuilder()).ExecuteAsync(context);
+        }
+
+        // Assert (Then)
+        using var json = JsonDocument.Parse(body.ToArray());
+        Assert.Equal(FailureCodes.Conflict, json.RootElement.GetProperty("code").GetString());
+        Assert.Equal(1200,                  json.RootElement.GetProperty("freeBp").GetInt32());
     }
 
     private static DefaultHttpContext CreateContext(Action<ResultHttpOptions>? configure,
