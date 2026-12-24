@@ -9,10 +9,19 @@ public static partial class MaybeAsyncExtensions {
         /// <param name="some">Function to execute when a value is present.</param>
         /// <param name="none">Function to execute when no value is present.</param>
         /// <returns>The result of executing either the some or none function.</returns>
+        /// <remarks>
+        ///     When the selected branch returns a <see cref="Task" />, it is awaited before the match completes and its
+        ///     exceptions propagate to the caller.
+        /// </remarks>
         public async ValueTask<TOut> Match<TOut>(Func<TIn, TOut> some,
                                                  Func<TOut>      none) {
             var maybe = await maybeTask;
-            return maybe.Match(some, none);
+            var output = maybe.Match(some, none);
+            if (output is Task task) {
+                await task;
+            }
+
+            return output;
         }
 
         /// <summary>

@@ -172,6 +172,8 @@ Result<Receipt> receipt = await LoadCartAsync(cartId)
     .Map(reservation => new Receipt(reservation.Id));
 ```
 
+When a branch of the async `Match` returns a `Task`, that task is awaited before `Match` completes. To get a value back rather than a completed `Task<TOut>`, use `async` lambdas or return `ValueTask<TOut>` from both branches.
+
 ## See also
 
 - [Result](./) — conceptual guide with worked examples.
