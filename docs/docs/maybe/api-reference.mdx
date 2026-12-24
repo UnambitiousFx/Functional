@@ -111,6 +111,8 @@ Each method below extends `ValueTask<Maybe<T>>` and returns a `ValueTask<…>`, 
 | `TapNone` | `TapNone(Action)`, `TapNone(Func<ValueTask>)` | Async side effect when None. |
 | `ToResult` | `ToResult(Failure)`, `ToResult(Func<Failure>)`, `ToResult(string)`, `ToResult(Func<ValueTask<Failure>>)` | Async bridge to `Result<T>`. |
 
+When a branch of the async `Match` returns a `Task`, that task is awaited before `Match` completes. To get a value back rather than a completed `Task<TOut>`, use `async` lambdas or return `ValueTask<TOut>` from both branches.
+
 ## See also
 
 - [Maybe](./) — concepts and usage guide.
