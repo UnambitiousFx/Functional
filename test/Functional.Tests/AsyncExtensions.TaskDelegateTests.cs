@@ -212,6 +212,22 @@ public sealed class AsyncExtensionsTaskDelegateTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
+    public async Task SelectMany_AsyncBinderAndProjector_KeepsMetadata(bool fails)
+    {
+        // Arrange (Given)
+        var start = ValueTask.FromResult((fails ? Result.Failure<int>("ko") : Result.Success(1)).WithMetadata("key", "value"));
+
+        // Act (When)
+        var result = await start.SelectMany(_ => Ok(2), (left, right) => ValueTask.FromResult(left + right));
+
+        // Assert (Then)
+        Assert.Equal(fails, result.IsFailure);
+        Assert.Equal("value", result.Metadata["key"]);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
     public async Task Try_DelegateReturningTask_KeepsMetadata(bool fails)
     {
         // Arrange (Given)

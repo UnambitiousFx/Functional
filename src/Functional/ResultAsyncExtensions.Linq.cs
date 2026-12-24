@@ -211,13 +211,10 @@ public static partial class ResultAsyncExtensions {
         where TCollection : notnull
         where TOut : notnull {
         var result = await resultTask;
-        if (!result.TryGetValue(out var left)) {
-            result.TryGetFailure(out var error);
-            return Result.Failure<TOut>(error!);
-        }
-
-        var collectionResult = await binder(left);
-        return await collectionResult.Bind(async right => Result.Success(await projector(left, right)));
+        return await result.Bind(async left => {
+            var collectionResult = await binder(left);
+            return await collectionResult.Bind(async right => Result.Success(await projector(left, right)));
+        });
     }
 
     /// <summary>
