@@ -110,6 +110,7 @@ if (maybe.Some(out var u)) { ... }
 
 - `new NotFoundFailure("User not found")` does not compile — use `("User", id)` or `Result.FailNotFound<T>(...)`.
 - `Ensure` takes `Func<T, Failure>`, not a `Failure` instance.
+- In an async chain, `Map(v => FooAsync(v))` with a `Task<T>` method gives a `Result<Task<T>>` (awaited, but not unwrapped) — write `Map(async v => await FooAsync(v))`.
 - There is no `TapBoth`; chain `Tap(...).TapFailure(...)`.
 - Do not read `.Value` style properties — there are none; use `Match`/`TryGet`/`ValueOr`.
 - Do not catch exceptions to build failures by hand when `Try(...)` or `Result.Failure(exception)` does it.

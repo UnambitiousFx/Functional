@@ -20,12 +20,13 @@ public static partial class ResultAsyncExtensions {
     ///     to produce a value of type <typeparamref name="TOut" />.
     /// </param>
     /// <returns>An asynchronous operation producing a <see cref="Result{TOut}" /> with the transformed value.</returns>
+    /// <remarks>If the function returns a <see cref="Task" /> or a <see cref="ValueTask" />, it is awaited first.</remarks>
     public static async ValueTask<Result<TOut>> Select<TIn, TOut>(this ValueTask<Result<TIn>> resultTask,
                                                                   Func<TIn, TOut>             selector)
         where TIn : notnull
         where TOut : notnull {
         var result = await resultTask;
-        return result.Map(selector);
+        return await result.Map(selector).AwaitValueAsync();
     }
 
     /// <summary>
@@ -123,6 +124,7 @@ public static partial class ResultAsyncExtensions {
     ///     A <see cref="ValueTask{TResult}" /> containing a <see cref="Result{TValue}" /> with the final projected value,
     ///     or an error state if any part of the operation fails.
     /// </returns>
+    /// <remarks>If the function returns a <see cref="Task" /> or a <see cref="ValueTask" />, it is awaited first.</remarks>
     public static async ValueTask<Result<TOut>> SelectMany<TIn, TCollection, TOut>(this ValueTask<Result<TIn>>    resultTask,
                                                                                    Func<TIn, Result<TCollection>> binder,
                                                                                    Func<TIn, TCollection, TOut>   projector)
@@ -130,8 +132,9 @@ public static partial class ResultAsyncExtensions {
         where TCollection : notnull
         where TOut : notnull {
         var result = await resultTask;
-        return result.Bind(left => binder(left)
-                              .Map(right => projector(left, right)));
+        return await result.Bind(left => binder(left)
+                                    .Map(right => projector(left, right)))
+                           .AwaitValueAsync();
     }
 
     /// <summary>
@@ -153,6 +156,7 @@ public static partial class ResultAsyncExtensions {
     ///     result.
     /// </param>
     /// <returns>A new asynchronous result containing the projected value.</returns>
+    /// <remarks>If the function returns a <see cref="Task" /> or a <see cref="ValueTask" />, it is awaited first.</remarks>
     public static async ValueTask<Result<TOut>> SelectMany<TIn, TCollection, TOut>(this ValueTask<Result<TIn>>               resultTask,
                                                                                    Func<TIn, ValueTask<Result<TCollection>>> binder,
                                                                                    Func<TIn, TCollection, TOut>              projector)
@@ -166,7 +170,54 @@ public static partial class ResultAsyncExtensions {
         }
 
         var collectionResult = await binder(left);
-        return collectionResult.Map(right => projector(left, right));
+        return await collectionResult.Map(right => projector(left, right)).AwaitValueAsync();
+    }
+
+    /// <summary>
+    ///     Binds the value to an intermediate result, then projects both values with an asynchronous function.
+    /// </summary>
+    /// <typeparam name="TIn">The type of the input value.</typeparam>
+    /// <typeparam name="TCollection">The type of the intermediate value.</typeparam>
+    /// <typeparam name="TOut">The type of the projected value.</typeparam>
+    /// <param name="resultTask">The asynchronous result.</param>
+    /// <param name="binder">A function that produces the intermediate result.</param>
+    /// <param name="projector">The asynchronous function that combines both values.</param>
+    /// <returns>The projected value, or the first failure.</returns>
+    public static async ValueTask<Result<TOut>> SelectMany<TIn, TCollection, TOut>(this ValueTask<Result<TIn>>             resultTask,
+                                                                                   Func<TIn, Result<TCollection>>          binder,
+                                                                                   Func<TIn, TCollection, ValueTask<TOut>> projector)
+        where TIn : notnull
+        where TCollection : notnull
+        where TOut : notnull {
+        var result = await resultTask;
+        return await result.Bind(left => binder(left)
+                                    .Bind(async right => Result.Success(await projector(left, right))));
+    }
+
+    /// <summary>
+    ///     Binds the value to an intermediate result, then projects both values with an asynchronous function.
+    /// </summary>
+    /// <typeparam name="TIn">The type of the input value.</typeparam>
+    /// <typeparam name="TCollection">The type of the intermediate value.</typeparam>
+    /// <typeparam name="TOut">The type of the projected value.</typeparam>
+    /// <param name="resultTask">The asynchronous result.</param>
+    /// <param name="binder">A function that produces the intermediate result.</param>
+    /// <param name="projector">The asynchronous function that combines both values.</param>
+    /// <returns>The projected value, or the first failure.</returns>
+    public static async ValueTask<Result<TOut>> SelectMany<TIn, TCollection, TOut>(this ValueTask<Result<TIn>>               resultTask,
+                                                                                   Func<TIn, ValueTask<Result<TCollection>>> binder,
+                                                                                   Func<TIn, TCollection, ValueTask<TOut>>   projector)
+        where TIn : notnull
+        where TCollection : notnull
+        where TOut : notnull {
+        var result = await resultTask;
+        if (!result.TryGetValue(out var left)) {
+            result.TryGetFailure(out var error);
+            return Result.Failure<TOut>(error!);
+        }
+
+        var collectionResult = await binder(left);
+        return await collectionResult.Bind(async right => Result.Success(await projector(left, right)));
     }
 
     /// <summary>

@@ -42,12 +42,13 @@ public static partial class ResultAsyncExtensions {
         ///     A new <see cref="Result{TOut}" /> containing the transformed value if the original result was successful,
         ///     or the original error if the result was a failure.
         /// </returns>
+        /// <remarks>If the function returns a <see cref="Task" /> or a <see cref="ValueTask" />, it is awaited first.</remarks>
         public async ValueTask<Result<TOut>> Map<TOut>(Func<TOut> map)
             where TOut : notnull {
             var result = await resultTask;
             return result.TryGetFailure(out var error)
                        ? Result.Failure<TOut>(error)
-                       : Result.Success(map());
+                       : Result.Success(await TaskOutput.AwaitAsync(map()));
         }
     }
 
@@ -76,10 +77,11 @@ public static partial class ResultAsyncExtensions {
         /// <typeparam name="TOut">The type of the output value after mapping.</typeparam>
         /// <param name="map">The synchronous mapping function to transform the input value.</param>
         /// <returns>A task representing the asynchronous operation, resulting in a transformed result.</returns>
+        /// <remarks>If the function returns a <see cref="Task" /> or a <see cref="ValueTask" />, it is awaited first.</remarks>
         public async ValueTask<Result<TOut>> Map<TOut>(Func<TIn, TOut> map)
             where TOut : notnull {
             var result = await resultTask;
-            return result.Map(map);
+            return await result.Map(map).AwaitValueAsync();
         }
     }
 }
