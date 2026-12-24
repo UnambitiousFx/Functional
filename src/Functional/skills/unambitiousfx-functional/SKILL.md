@@ -83,6 +83,8 @@ public ValueTask<Result<Order>> PlaceOrderAsync(Guid userId, OrderRequest reques
 
 `Map`, `Bind`, `Filter(pred)`, `OrElse(...)`, `TapSome`/`TapNone`, `ValueOr(fallback)`, `ToResult(failure | () => failure | "message")`, LINQ query syntax.
 
+Value types: `maybe.ToNullable()` gives `T?` (None → `null`), `nullable.ToMaybe()` goes back. Never use `Case` for this: on an empty `Maybe<int>` it is `0`, not `null`.
+
 ```csharp
 Result<User> user = _repo.FindByEmail(email)               // Maybe<User>
     .ToResult(() => new NotFoundFailure("User", email));
