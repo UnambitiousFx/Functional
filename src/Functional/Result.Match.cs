@@ -16,7 +16,7 @@ public readonly partial record struct Result
             onSuccess();
         }
         else {
-            onFailure(_error!);
+            onFailure(Error);
         }
     }
 
@@ -43,7 +43,7 @@ public readonly partial record struct Result
     {
         return IsSuccess
                    ? onSuccess()
-                   : onFailure(_error!);
+                   : onFailure(Error);
     }
 }
 
@@ -61,7 +61,7 @@ public readonly partial record struct Result<TValue>
             success();
         }
         else {
-            failure(_error!);
+            failure(Error);
         }
     }
 
@@ -99,6 +99,6 @@ public readonly partial record struct Result<TValue>
     {
         return IsSuccess
                    ? success()
-                   : failure(_error!);
+                   : failure(Error);
     }
 }
