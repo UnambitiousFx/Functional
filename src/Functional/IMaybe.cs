@@ -26,6 +26,11 @@ public interface IMaybe<TValue>
     /// <summary>
     ///     Gets the underlying value if present, or the default value if empty.
     /// </summary>
+    /// <remarks>
+    ///     When <typeparamref name="TValue" /> is a value type, the default value is not <see langword="null" />:
+    ///     an empty <c>Maybe&lt;int&gt;</c> gives <c>0</c>. Use
+    ///     <see cref="MaybeExtensions.ToNullable{TValue}(Maybe{TValue})" /> to get <see langword="null" /> instead.
+    /// </remarks>
     TValue? Case { get; }
 
     /// <summary>

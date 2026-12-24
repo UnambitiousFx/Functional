@@ -16,7 +16,7 @@ The full API surface for `Maybe<T>` (`UnambitiousFx.Functional`). `T` is always 
 | `Maybe.None` | `Maybe<T> Maybe.None<T>()` | Creates an empty None. |
 | `Maybe<T>.Some` | `static Maybe<T> Some(T value)` | Instance-type factory for Some. |
 | `Maybe<T>.None` | `static Maybe<T> None()` | Instance-type factory for None. |
-| implicit operator | `implicit operator Maybe<T>(T? value)` | Converts a value to Some, or `null` to None. |
+| implicit operator | `implicit operator Maybe<T>(T? value)` | Converts a value to Some. For a reference type, `null` becomes None; for a nullable value type, use [`ToMaybe`](#bridging). |
 
 ## Inspection
 
@@ -24,7 +24,7 @@ The full API surface for `Maybe<T>` (`UnambitiousFx.Functional`). `T` is always 
 | --- | --- | --- |
 | `IsSome` | `bool IsSome { get; }` | `true` when a value is present. |
 | `IsNone` | `bool IsNone { get; }` | `true` when no value is present. |
-| `Case` | `T? Case { get; }` | The value when Some, otherwise `default(T)`. |
+| `Case` | `T? Case { get; }` | The value when Some, otherwise `default(T)`: `0` for an `int`, not `null`. |
 | `Some` | `bool Some(out T? value)` | Try-pattern: returns `true` and sets `value` (non-null) when Some. |
 
 ## Matching
@@ -54,7 +54,7 @@ The full API surface for `Maybe<T>` (`UnambitiousFx.Functional`). `T` is always 
 | `OrElse` | `Maybe<T> OrElse<T>(this Maybe<T>, Maybe<T> fallback)` | Returns this when Some; otherwise the fallback `Maybe`. |
 | `OrElse` | `Maybe<T> OrElse<T>(this Maybe<T>, Func<Maybe<T>> fallbackFactory)` | Returns this when Some; otherwise a lazily-created fallback `Maybe`. |
 
-> To read the raw inner value or `default(T)`, use the `Case` property — there is no `ValueOrDefault` on `Maybe<T>`.
+> To read the raw inner value or `default(T)`, use the `Case` property — there is no `ValueOrDefault` on `Maybe<T>`. For a value type, use [`ToNullable`](#bridging) to get `null` when None.
 
 ## Bridging
 
@@ -63,6 +63,8 @@ The full API surface for `Maybe<T>` (`UnambitiousFx.Functional`). `T` is always 
 | `ToResult` | `Result<T> ToResult(Failure failure)` | Some becomes Success; None becomes Failure with the given failure. |
 | `ToResult` | `Result<T> ToResult(Func<Failure> errorFactory)` | Some becomes Success; None becomes Failure from the factory. |
 | `ToResult` | `Result<T> ToResult(string message)` | Some becomes Success; None becomes Failure with the given message. |
+| `ToNullable` | `T? ToNullable<T>(this Maybe<T>) where T : struct` | Some becomes the value; None becomes `null`. |
+| `ToMaybe` | `Maybe<T> ToMaybe<T>(this T? value) where T : struct` | A value, including `default(T)`, becomes Some; `null` becomes None. |
 
 ## Side effects
 

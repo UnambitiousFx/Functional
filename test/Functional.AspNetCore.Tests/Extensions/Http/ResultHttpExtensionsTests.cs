@@ -51,6 +51,22 @@ public class ResultHttpExtensionsTests
     }
 
     [Fact]
+    public async Task AsHttpBuilder_WithDefaultResult_ReturnsProblemDetailsWithStatusCode500()
+    {
+        // Arrange (Given)
+        var result = default(Result<int>);
+
+        // Act (When)
+        var httpResult = await result.AsHttpBuilder();
+
+        // Assert (Then)
+        Assert.Equal(StatusCodes.Status500InternalServerError, GetStatusCode(httpResult));
+        var body    = Assert.IsAssignableFrom<IValueHttpResult>(UnwrapWrappedResult(httpResult));
+        var problem = Assert.IsType<ProblemDetails>(body.Value);
+        Assert.Equal(StatusCodes.Status500InternalServerError, problem.Status);
+    }
+
+    [Fact]
     public async Task AsHttpBuilder_WithGenericSuccessResult_ReturnsOkWithOriginalValue()
     {
         // Arrange (Given)
