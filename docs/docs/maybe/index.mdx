@@ -30,9 +30,13 @@ Maybe<int> none = Maybe.None<int>();
 // Instance factories
 Maybe<int> also = Maybe<int>.Some(42);
 
-// Implicit conversion from a (nullable) value: null becomes None
+// Implicit conversion from a value: for a reference type, null becomes None
 Maybe<string> fromValue = "hello";   // Some("hello")
 Maybe<string> fromNull  = null;      // None
+
+// A nullable value type (int?) has no implicit conversion: use ToMaybe
+int? stock = 3;
+Maybe<int> fromNullable = stock.ToMaybe(); // Some(3)
 ```
 
 ## Inspecting state
@@ -43,8 +47,11 @@ Maybe<int> maybe = Maybe.Some(42);
 bool present = maybe.IsSome; // true
 bool absent  = maybe.IsNone; // false
 
-// Case yields the value when Some, or default(T) when None.
-int? raw = maybe.Case; // 42
+// Case yields the value when Some, or default(T) when None: 0 for an int, not null.
+int raw = maybe.Case; // 42
+
+// ToNullable yields null when None (value types only).
+int? nullable = maybe.ToNullable(); // 42
 
 // Try-style extraction with a guaranteed-non-null out value.
 if (maybe.Some(out var value))
@@ -124,7 +131,21 @@ Maybe<User> user = primaryLookup
     .OrElse(() => FallbackLookup());         // or a lazily-produced one
 ```
 
-To read the raw inner value or `default(T)`, use the `Case` property (there is no separate `ValueOrDefault` on `Maybe<T>`).
+To read the raw inner value or `default(T)`, use the `Case` property (there is no separate `ValueOrDefault` on `Maybe<T>`). For a value type, `default(T)` is not `null`: use [`ToNullable`](#converting-to-and-from-nullablet) when None must stay distinct from `0`.
+
+## Converting to and from `Nullable<T>`
+
+For value types, `ToNullable` and `ToMaybe` convert between `Maybe<T>` and `T?`, for example to fill a nullable column or a JSON field. None and `null` map to each other, and a default value such as `0` stays a value.
+
+```csharp
+int? known   = Maybe.Some(0).ToNullable();     // 0
+int? unknown = Maybe.None<int>().ToNullable(); // null
+
+Maybe<int> some = known.ToMaybe();             // Some(0)
+Maybe<int> none = unknown.ToMaybe();           // None
+```
+
+Do not use `Case` for this: `int? raw = Maybe.None<int>().Case;` compiles without a warning and gives `0`.
 
 ## Bridging to Result
 
