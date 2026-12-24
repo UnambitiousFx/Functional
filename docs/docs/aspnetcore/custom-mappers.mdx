@@ -40,7 +40,7 @@ public sealed record FailureHttpResponse
 
 ### Map a failure type to a status code
 
-The simplest overload maps a failure type to a status code and produces a `ProblemDetails` body from the failure message:
+The simplest overload maps a failure type to a status code and produces a `ProblemDetails` body with the failure message, its `code` and the metadata listed in `ExposeMetadata`:
 
 ```csharp
 builder.Services.AddResultHttp(options =>
@@ -92,7 +92,7 @@ builder.Services.AddResultHttp(options => options
 
 - An exact `MapCode` wins over a prefix; prefixes are tried in the order they are added.
 - `DefaultStatus` applies to failures with no built-in mapping and no code mapping, such as a plain `Failure`. Below 500 the response carries the failure message as `detail`; at 500 and above the message stays hidden unless `IncludeExceptionDetails` is on.
-- The default mapper always writes the failure `code` into the `ProblemDetails` extensions.
+- The default mapper and `AddMapper<TFailure>(statusCode)` always write the failure `code` into the `ProblemDetails` extensions. Factories and custom mappers own their body: neither `code` nor metadata is added to it.
 - `ExposeMetadata` copies only the listed keys of `Failure.Metadata`, so internal metadata never leaks by default. A key never replaces an extension the mapper already wrote (`code`, `errors`, …), and the built-in `ProblemDetails` members (`type`, `title`, `status`, `detail`, `instance`) are rejected with an `ArgumentException`.
 
 ```json
